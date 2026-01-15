@@ -18,12 +18,12 @@ void topoana::writeRsltIntoTexFl()
     }
 
   fout<<"\\documentclass[landscape]{article}"<<endl;
-  string pathOfGeometryStyFl=m_pkgPath+"share/";
+  string pathOfGeometryStyFl=m_pkgPath;
   fout<<"\\usepackage{"<<pathOfGeometryStyFl<<"geometry}"<<endl;
   fout<<"\\usepackage[colorlinks,linkcolor=blue]{hyperref}"<<endl;
   //fout<<"\\usepackage{array}"<<endl;
   fout<<"\\usepackage{longtable}"<<endl;
-  string pathOfMakeCellStyFl=m_pkgPath+"share/";
+  string pathOfMakeCellStyFl=m_pkgPath;
   fout<<"\\usepackage{"<<pathOfMakeCellStyFl<<"makecell}"<<endl;
   fout<<"\\usepackage{color}"<<endl;
   fout<<"\\usepackage{amssymb} % The package is used for the \\dashrightarrow"<<endl; 

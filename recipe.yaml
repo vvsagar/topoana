@@ -1,0 +1,69 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/prefix-dev/recipe-format/main/schema.json
+
+context:
+  version: "1.0.0"
+
+package:
+  name: topoana
+  version: "2.12.4"
+
+source:
+  path: . # Adjust if you fetch the source from a git repo.
+  use_gitignore: true
+  filter:
+    exclude:
+      - "*.root"
+      - "*.pdf"
+
+build:
+  number: 1
+  script:
+    - set -ex # Exit on error, echo commands
+    - ln -s $(ls $PREFIX/lib/libboost_python*.so | head -n 1) $PREFIX/lib/libboost_python.so
+    # Create necessary directories in the conda environment's prefix
+    - mkdir -p $PREFIX/bin
+    - mkdir -p $PREFIX/lib
+    - mkdir -p $PREFIX/share/topoana
+    - cp -r share/* $PREFIX/share/topoana/
+    # Compile the project using make
+    - make
+    # Copy the main executable and shared library to the conda environment's bin and lib directories
+    # Renaming topoana.exe to topoana for standard Linux naming conventions
+    - cp bin/topoana.exe $PREFIX/bin/topoana
+    - cp bin/TopoAna.so $PREFIX/lib/
+    # Make it Belle II ready
+    - cp $PREFIX/share/topoana/pid_3pchrg_txtpnm_texpnm_iccp.dat_Belle_II $PREFIX/share/topoana/pid_3pchrg_txtpnm_texpnm_iccp.dat
+    - cp $PREFIX/share/topoana/underlying_topoana.card_Belle_II $PREFIX/share/topoana/underlying_topoana.card
+
+
+requirements:
+  build:
+    # C++ compiler (conda's compiler-cxx package)
+    - ${{ compiler('cxx') }}
+    - make
+    # - sed       # Used by original Configure script (though we patched around it, it's a common build tool)
+  host:
+    # Core build-time dependencies of TopoAna
+    - root_base # ROOT framework
+    - libboost-python
+    - boost-cpp # For boost_python
+  run:
+    # Runtime dependencies, similar to host dependencies for compiled binaries
+    - root_base
+    - libboost-python
+    - boost-cpp
+
+tests:
+  - script:
+      # Verify the main executable runs and shows help message
+      - topoana --help
+      # Verify a key data file exists in the expected location within the installed package
+      - if [ -f $PREFIX/share/topoana/template_topoana.card ]; then echo "Template card found"; else exit 1; fi
+    # Add more comprehensive tests here if an example can be run non-interactively
+    # For example, running one of the examples with a test card file.
+
+about:
+  homepage: https://github.com/vvsagar/topoana
+  summary: "A generic tool for the event type analysis of inclusive Monte-Carlo samples in high energy physics experiments"
+  license: MIT
+  license_file: LICENSE

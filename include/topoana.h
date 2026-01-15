@@ -11,6 +11,7 @@
 #include <unordered_map>
 #include "TTree.h"
 #include "TChain.h"
+#include <cstdlib>
 using namespace std;
 
 class topoana
@@ -310,9 +311,14 @@ class topoana
   public:
     topoana()
     {
-      m_pkgPath="/workfs/bes/zhouxy/topoana-02-12-03/";
+      const char* conda_prefix = getenv("CONDA_PREFIX");
+      if (conda_prefix) {
+        m_pkgPath = std::string(conda_prefix) + "/share/topoana/";
+      } else {
+        // Fallback or error
+      }
       m_verNum="v2.12.3";
-      m_cardFlNm0=m_pkgPath+"share/underlying_topoana.card";
+      m_cardFlNm0=m_pkgPath+"underlying_topoana.card";
 
       m_nmsOfIptRootFls.clear();
       m_tbrNmOfNps="nMCGen";
